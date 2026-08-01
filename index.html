@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Chicken - Today's Prices & Online Order</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <style>
+    /* Global Styles */
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background-color: #f4f6f8;
+      margin: 0;
+      padding: 0;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: #d9381e;
+      color: white;
+      width: 100%;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: 1px;
+    }
+    header p {
+      margin: 5px 0 0;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .main-container {
+      width: 100%;
+      max-width: 500px;
+      background: #ffffff;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    /* Page Sections */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #d9381e;
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #fee2e2;
+      padding-bottom: 8px;
+    }
+
+    /* Page 1: Items Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .item-card {
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #fafafa;
+    }
+    .item-card:hover {
+      border-color: #d9381e;
+      background: #fff5f5;
+    }
+    .item-card.selected {
+      border-color: #d9381e;
+      background: #ffebeb;
+      box-shadow: 0 0 8px rgba(217, 56, 30, 0.25);
+    }
+    .item-title {
+      font-weight: bold;
+      font-size: 15px;
+      color: #1f2937;
+    }
+    .item-price {
+      color: #d9381e;
+      font-weight: bold;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    /* Weight & Price Selector */
+    .qty-section {
+      background: #f9fafb;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e5e7eb;
+      margin-bottom: 20px;
+    }
+    .qty-title {
+      font-weight: bold;
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+    .preset-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      flex: 1;
+      min-width: 70px;
+      padding: 8px 4px;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-btn.active {
+      background: #d9381e;
+      color: white;
+      border-color: #d9381e;
+    }
+
+    .custom-input-group {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 10px;
+    }
+    .custom-input-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4b5563;
+      min-width: 90px;
+    }
+    .custom-input-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background-color: #d9381e;
+      color: white;
+      border: none;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover {
+      background-color: #b92b15;
+    }
+    .btn-secondary {
+      width: 100%;
+      background-color: #6b7280;
+      color: white;
+      border: none;
+      padding: 10px;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    /* Page 2: Summary */
+    .summary-box {
+      border: 2px dashed #d9381e;
+      background: #fff8f8;
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .summary-item {
+      font-size: 18px;
+      font-weight: bold;
+      color: #1f2937;
+      margin-bottom: 8px;
+    }
+    .summary-qty {
+      font-size: 15px;
+      color: #4b5563;
+      margin-bottom: 12px;
+    }
+    .summary-total {
+      font-size: 22px;
+      font-weight: bold;
+      color: #d9381e;
+      border-top: 1px solid #fca5a5;
+      padding-top: 10px;
+    }
+
+    /* Page 3: Payment QR & Success */
+    .qr-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    #qrcode {
+      padding: 12px;
+      background: white;
+      border: 2px solid #e5e7eb;
+      border-radius: 10px;
+    }
+    .upi-info {
+      font-size: 13px;
+      color: #6b7280;
+      margin-top: 8px;
+      font-weight: bold;
+    }
+    .success-badge {
+      display: none;
+      background: #d1fae5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    /* 2" x 4" Receipt Label Layout */
+    #receipt-area {
+      width: 2in;
+      height: 4in;
+      padding: 0.1in;
+      border: 1px solid #333;
+      margin: 15px auto;
+      background: #fff;
+      box-sizing: border-box;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rec-header {
+      text-align: center;
+      border-bottom: 1px dashed #000;
+      padding-bottom: 4px;
+    }
+    .rec-header h4 {
+      margin: 0;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+    .rec-row {
+      display: flex;
+      justify-content: space-between;
+      margin: 3px 0;
+    }
+    .rec-divider {
+      border-bottom: 1px dashed #000;
+      margin: 4px 0;
+    }
+    .rec-footer {
+      text-align: center;
+      border-top: 1px dashed #000;
+      padding-top: 4px;
+      font-weight: bold;
+      font-size: 10px;
+    }
+
+    /* ---------------------------------------------------
+       PRINT STYLES FOR 2" x 4" PRINTER
+    --------------------------------------------------- */
+    @media print {
+      @page {
+        size: 2in 4in;
+        margin: 0;
+      }
+      body * {
+        visibility: hidden;
+      }
+      #receipt-area, #receipt-area * {
+        visibility: visible;
+      }
+      #receipt-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 2in;
+        height: 4in;
+        border: none;
+        margin: 0;
+        padding: 0.08in;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>HAPPY CHICKEN</h1>
+    <p>Fresh & Quality Broiler Chicken Center</p>
+  </header>
+
+  <div class="main-container">
+
+    <!-- PAGE 1: TODAY'S PRICES & SELECTION -->
+    <div id="page-1" class="page active">
+      <div class="section-title">Today's Prices</div>
+
+      <div class="items-grid">
+        <div class="item-card selected" onclick="selectItem(this, 'Boiler Chicken', 250, 'kg')">
+          <div class="item-title">Boiler Chicken</div>
+          <div class="item-price">₹250 / kg</div>
+        </div>
+        <div class="item-card" onclick="selectItem(this, 'Boneless', 600, 'kg')">
+          <div class="item-title">Boneless</div>
+          <div class="item-price">₹600 / kg</div>
+        </div>
+        <div class="item-card" onclick="selectItem(this, 'Desi Chicken', 400, 'kg')">
+          <div class="item-title">Desi Chicken</div>
+          <div class="item-price">₹400 / kg</div>
+        </div>
+        <div class="item-card" onclick="selectItem(this, 'Chicken Items', 200, 'kg')">
+          <div class="item-title">Chicken Items</div>
+          <div class="item-price">₹200 / kg</div>
+        </div>
+        <div class="item-card" style="grid-column: span 2;" onclick="selectItem(this, 'Egg', 8, 'piece')">
+          <div class="item-title">Egg</div>
+          <div class="item-price">₹8 Rs each</div>
+        </div>
+      </div>
+
+      <div class="qty-section" id="kg-qty-box">
+        <div class="qty-title">Select Quantity (Grams/Kg):</div>
+        <div class="preset-btns">
+          <div class="preset-btn" onclick="setPresetGrams(100)">100g</div>
+          <div class="preset-btn" onclick="setPresetGrams(200)">200g</div>
+          <div class="preset-btn" onclick="setPresetGrams(250)">250g</div>
+          <div class="preset-btn active" onclick="setPresetGrams(500)">500g</div>
+          <div class="preset-btn" onclick="setPresetGrams(1000)">1000g (1kg)</div>
+        </div>
+
+        <div class="custom-input-group">
+          <label for="custom-weight">Weight (Grams):</label>
+          <input type="number" id="custom-weight" value="500" placeholder="Enter weight in grams" oninput="calculatePriceFromWeight()">
+        </div>
+
+        <div class="custom-input-group">
+          <label for="custom-price">Or Amount (₹):</label>
+          <input type="number" id="custom-price" placeholder="Enter amount in ₹" oninput="calculateWeightFromPrice()">
+        </div>
+      </div>
+
+      <div class="qty-section" id="egg-qty-box" style="display: none;">
+        <div class="qty-title">Select Quantity (Pieces):</div>
+        <div class="custom-input-group">
+          <label for="egg-count">No. of Eggs:</label>
+          <input type="number" id="egg-count" value="10" min="1" oninput="calculateEggPrice()">
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="goToPage(2)">BUY NOW</button>
+    </div>
+
+
+    <!-- PAGE 2: CONFIRM SELECTION & PRICE -->
+    <div id="page-2" class="page">
+      <div class="section-title">Your Order Summary</div>
+
+      <div class="summary-box">
+        <div class="summary-item" id="summary-item-name">Boiler Chicken</div>
+        <div class="summary-qty" id="summary-item-qty">500 grams</div>
+        <div class="summary-total" id="summary-total-price">₹125.00</div>
+      </div>
+
+      <button class="btn-primary" onclick="goToPage(3)">PAY NOW</button>
+      <button class="btn-secondary" onclick="goToPage(1)">← Back to Selection</button>
+    </div>
+
+
+    <!-- PAGE 3: QR CODE PAYMENT & PRINT -->
+    <div id="page-3" class="page">
+      <div class="section-title">Scan & Pay</div>
+
+      <div class="qr-container">
+        <div id="qrcode"></div>
+        <div class="upi-info">UPI ID: 8074474285@ybl</div>
+        <div style="font-size: 16px; font-weight: bold; margin-top: 8px; color: #d9381e;">
+          Payable Amount: ₹<span id="qr-pay-amount">0.00</span>
+        </div>
+      </div>
+
+      <div id="payment-success-msg" class="success-badge">
+        ✅ Payment Successful!
+      </div>
+
+      <button class="btn-primary" id="btn-simulate-pay" onclick="confirmPayment()">I Have Paid / Complete Payment</button>
+      
+      <div id="print-controls" style="display: none; margin-top: 15px;">
+        <button class="btn-primary" style="background-color: #059669;" onclick="triggerPrint()">🖨️ Print Label (2" x 4")</button>
+        <button class="btn-secondary" onclick="resetApp()">New Order</button>
+      </div>
+    </div>
+
+    <!-- PAGE 4 / PRINT RECEIPT PREVIEW (2" x 4") -->
+    <div id="receipt-preview-container" style="display: none;">
+      <h3 style="text-align: center; margin-top: 20px; font-size: 14px; color: #6b7280;">Receipt Label Preview (2" x 4")</h3>
+      <div id="receipt-area">
+        <div class="rec-header">
+          <h4>HAPPY CHICKEN</h4>
+          <div>Broiler & Fresh Meat</div>
+          <div id="rec-date-time" style="font-size: 8px; margin-top: 2px;"></div>
+        </div>
+
+        <div>
+          <div class="rec-row">
+            <span>Item:</span>
+            <strong id="rec-item-name">Boiler Chicken</strong>
+          </div>
+          <div class="rec-row">
+            <span>Qty:</span>
+            <span id="rec-item-qty">500g</span>
+          </div>
+          <div class="rec-row">
+            <span>Rate:</span>
+            <span id="rec-item-rate">₹250/kg</span>
+          </div>
+          <div class="rec-divider"></div>
+          <div class="rec-row" style="font-size: 12px; font-weight: bold;">
+            <span>TOTAL:</span>
+            <span id="rec-total-amount">₹125.00</span>
+          </div>
+          <div class="rec-row" style="font-size: 8px; margin-top: 2px;">
+            <span>Payment:</span>
+            <span>UPI PAID ✅</span>
+          </div>
+        </div>
+
+        <div class="rec-footer">
+          Thank you!<br>Visit again.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State variables
+    let currentItem = "Boiler Chicken";
+    let currentRate = 250; // per kg or per piece
+    let unitType = "kg";
+    let calculatedWeightGrams = 500;
+    let calculatedEggCount = 10;
+    let finalAmount = 125.00;
+
+    // Item Selection
+    function selectItem(element, name, rate, unit) {
+      document.querySelectorAll('.item-card').forEach(el => el.classList.remove('selected'));
+      element.classList.add('selected');
+      
+      currentItem = name;
+      currentRate = rate;
+      unitType = unit;
+
+      if(unit === 'piece') {
+        document.getElementById('kg-qty-box').style.display = 'none';
+        document.getElementById('egg-qty-box').style.display = 'block';
+        calculateEggPrice();
+      } else {
+        document.getElementById('kg-qty-box').style.display = 'block';
+        document.getElementById('egg-qty-box').style.display = 'none';
+        calculatePriceFromWeight();
+      }
+    }
+
+    function setPresetGrams(grams) {
+      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('custom-weight').value = grams;
+      document.getElementById('custom-price').value = '';
+      calculatePriceFromWeight();
+    }
+
+    function calculatePriceFromWeight() {
+      let weightGrams = parseFloat(document.getElementById('custom-weight').value) || 0;
+      calculatedWeightGrams = weightGrams;
+      finalAmount = (weightGrams / 1000) * currentRate;
+      document.getElementById('custom-price').placeholder = '₹' + finalAmount.toFixed(2);
+    }
+
+    function calculateWeightFromPrice() {
+      let priceVal = parseFloat(document.getElementById('custom-price').value);
+      if(!isNaN(priceVal) && priceVal > 0) {
+        document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+        let grams = (priceVal / currentRate) * 1000;
+        calculatedWeightGrams = Math.round(grams);
+        document.getElementById('custom-weight').value = calculatedWeightGrams;
+        finalAmount = priceVal;
+      } else {
+        calculatePriceFromWeight();
+      }
+    }
+
+    function calculateEggPrice() {
+      let count = parseInt(document.getElementById('egg-count').value) || 0;
+      calculatedEggCount = count;
+      finalAmount = count * currentRate;
+    }
+
+    // Page Navigation
+    function goToPage(pageNo) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page-' + pageNo).classList.add('active');
+
+      if(pageNo === 2) {
+        document.getElementById('summary-item-name').innerText = currentItem;
+        if(unitType === 'piece') {
+          document.getElementById('summary-item-qty').innerText = calculatedEggCount + ' Pieces';
+        } else {
+          document.getElementById('summary-item-qty').innerText = calculatedWeightGrams + ' grams (' + (calculatedWeightGrams/1000).toFixed(2) + ' kg)';
+        }
+        document.getElementById('summary-total-price').innerText = '₹' + finalAmount.toFixed(2);
+      }
+
+      if(pageNo === 3) {
+        document.getElementById('qr-pay-amount').innerText = finalAmount.toFixed(2);
+        generateQRCode();
+      }
+    }
+
+    // Dynamic UPI QR Code Generation
+    function generateQRCode() {
+      let qrcodeContainer = document.getElementById("qrcode");
+      qrcodeContainer.innerHTML = "";
+      
+      let upiId = "8074474285@ybl";
+      let name = "Happy Chicken";
+      let upiUrl = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(name)}&am=${finalAmount.toFixed(2)}&cu=INR`;
+
+      new QRCode(qrcodeContainer, {
+        text: upiUrl,
+        width: 160,
+        height: 160,
+        colorDark : "#000000",
+        colorLight : "#ffffff",
+        correctLevel : QRCode.CorrectLevel.H
+      });
+    }
+
+    // Payment Simulation
+    function confirmPayment() {
+      document.getElementById('payment-success-msg').style.display = 'block';
+      document.getElementById('btn-simulate-pay').style.display = 'none';
+      document.getElementById('print-controls').style.display = 'block';
+      document.getElementById('receipt-preview-container').style.display = 'block';
+
+      // Update receipt fields
+      document.getElementById('rec-item-name').innerText = currentItem;
+      if(unitType === 'piece') {
+        document.getElementById('rec-item-qty').innerText = calculatedEggCount + ' pcs';
+        document.getElementById('rec-item-rate').innerText = '₹' + currentRate + '/pc';
+      } else {
+        document.getElementById('rec-item-qty').innerText = calculatedWeightGrams + 'g';
+        document.getElementById('rec-item-rate').innerText = '₹' + currentRate + '/kg';
+      }
+      document.getElementById('rec-total-amount').innerText = '₹' + finalAmount.toFixed(2);
+      
+      let now = new Date();
+      document.getElementById('rec-date-time').innerText = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+
+      // Auto trigger print after brief delay
+      setTimeout(() => {
+        window.print();
+      }, 500);
+    }
+
+    function triggerPrint() {
+      window.print();
+    }
+
+    function resetApp() {
+      document.getElementById('payment-success-msg').style.display = 'none';
+      document.getElementById('btn-simulate-pay').style.display = 'block';
+      document.getElementById('print-controls').style.display = 'none';
+      document.getElementById('receipt-preview-container').style.display = 'none';
+      goToPage(1);
+    }
+  </script>
+</body>
+</html>
